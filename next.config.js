@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Inline Netlify build context to keep payment endpoints disabled in previews.
+  env: { TMF_NETLIFY_BUILD_CONTEXT: process.env.CONTEXT || 'local' },
   allowedDevOrigins: ["*.preview.same-app.com"],
   async redirects() {
     return [

@@ -149,6 +149,26 @@ export async function deleteRecord(collection: string, key: string): Promise<voi
   await fsDelete(collection, key);
 }
 
+// Strict storage for paid vouchers: no local/silent fallback when durable
+// storage is unavailable. Conditional writes make claims atomic across functions.
+export async function readVoucherRecord<T>(collection: string, key: string): Promise<T | null> {
+  const store = await getBlobStore(collection);
+  return (await store.get(key, { type: 'json' })) as T | null;
+}
+
+export async function createVoucherRecord<T>(collection: string, key: string, value: T): Promise<boolean> {
+  const store = await getBlobStore(collection);
+  const result = await store.setJSON(key, value, { onlyIfNew: true });
+  return result.modified;
+}
+
+export async function findLegacyVouchersBySession(sessionId: string): Promise<Voucher[]> {
+  const store = await getBlobStore('vouchers');
+  const { blobs } = await store.list();
+  const records = await Promise.all(blobs.map((blob) => store.get(blob.key, { type: 'json' }) as Promise<Voucher | null>));
+  return records.filter((v): v is Voucher => v?.sessionId === sessionId);
+}
+
 // ---------------------------------------------------------------------------
 // Domain types
 // ---------------------------------------------------------------------------

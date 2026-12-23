@@ -45,6 +45,7 @@ function BookingSuccessContent() {
 
   const [status, setStatus] = useState<ConfirmStatus>('loading');
   const [voucher, setVoucher] = useState<Voucher | null>(null);
+  const [emailStatus, setEmailStatus] = useState<string>('unknown');
   const [booking, setBooking] = useState<TicketBooking | null>(null);
   const [event, setEvent] = useState<TicketEvent | null>(null);
 
@@ -71,6 +72,7 @@ function BookingSuccessContent() {
             .catch(() => {});
         } else if (data.status === 'paid' && data.voucher) {
           setVoucher(data.voucher);
+          setEmailStatus(data.customerEmailStatus || 'unknown');
           setStatus('paid');
         } else {
           setStatus((data.status as ConfirmStatus) || 'error');
@@ -169,11 +171,11 @@ function BookingSuccessContent() {
                 className="text-4xl md:text-5xl text-[#2d4a4a] mb-4"
                 style={{ fontFamily: "'Cinzel', serif" }}
               >
-                {isGift ? 'Voucher Purchased!' : 'Afternoon Tea Booked!'}
+                {isGift ? 'Voucher Purchased!' : 'Afternoon Tea Voucher Purchased!'}
               </h1>
               <p className="text-xl text-gray-600">
                 {isGift
-                  ? 'Your gift voucher has been created and emailed.'
+                  ? 'Your gift voucher has been created.'
                   : 'Your afternoon tea voucher is ready.'}
               </p>
             </div>
@@ -190,7 +192,7 @@ function BookingSuccessContent() {
                 {voucher.code}
               </p>
               <p className="text-white/80 text-sm mt-3">
-                Keep this safe — quote it when booking or paying. Valid 12 months.
+                Keep this safe — quote it when booking or paying.{isGift ? ' Valid 12 months.' : ''}
               </p>
             </div>
 
@@ -244,13 +246,17 @@ function BookingSuccessContent() {
                   <div className="pt-4 border-t border-gray-200">
                     <DetailRow
                       icon={<Mail className="w-6 h-6 text-[#c9a55c]" />}
-                      label="Emailed to"
+                      label={emailStatus === 'accepted' ? 'Email requested for' : 'Email address'}
                       value={emailedTo}
                     />
                   </div>
                 )}
               </div>
             </div>
+
+            {emailedTo && emailStatus !== 'accepted' && (
+              <p className="text-sm text-gray-600 mb-6">Email delivery is not confirmed yet. Save your voucher code now; if the email does not arrive, contact us. Please do not purchase again.</p>
+            )}
 
             {/* How to book afternoon tea */}
             {!isGift && (
