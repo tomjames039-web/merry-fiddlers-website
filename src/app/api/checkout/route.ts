@@ -15,6 +15,10 @@ type CheckoutLineItem = {
 };
 
 export async function POST(request: NextRequest) {
+  // Deploy previews can inherit production credentials; never use them for payments.
+  if (process.env.TMF_NETLIFY_BUILD_CONTEXT && process.env.TMF_NETLIFY_BUILD_CONTEXT !== 'production') {
+    return NextResponse.json({ error: 'payments_disabled_in_preview' }, { status: 503 });
+  }
   const stripe = getStripe();
   if (!stripe) {
     return NextResponse.json({ error: 'stripe_not_configured' }, { status: 503 });

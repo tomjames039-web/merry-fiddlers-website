@@ -34,6 +34,7 @@ async function sendEmailResilient(opts: {
   replyTo?: string;
   label?: string;
   attachments?: Array<{ filename: string; content: Buffer | string }>;
+  idempotencyKey?: string;
 }): Promise<
   | { success: true; data: unknown; from: string }
   | { success: false; reason: 'no_api_key' }
@@ -42,13 +43,13 @@ async function sendEmailResilient(opts: {
   const label = opts.label || 'email';
 
   if (!process.env.RESEND_API_KEY || process.env.RESEND_API_KEY === 're_your_api_key') {
-    console.log(`⚠️ RESEND_API_KEY not configured - ${label} NOT sent to`, opts.to);
+    console.log(`⚠️ RESEND_API_KEY not configured - ${label} NOT sent`);
     return { success: false, reason: 'no_api_key' };
   }
 
   const resend = getResendClient();
-  // Try the branded sender first, then the reliable fallback (avoid duplicates).
-  const senders = opts.from === FALLBACK_SENDER ? [opts.from] : [opts.from, FALLBACK_SENDER];
+  // Idempotent sends keep the branded payload unchanged; other messages retain the fallback.
+  const senders = opts.idempotencyKey || opts.from === FALLBACK_SENDER ? [opts.from] : [opts.from, FALLBACK_SENDER];
   let lastError: unknown = null;
 
   for (const from of senders) {
@@ -60,11 +61,11 @@ async function sendEmailResilient(opts: {
         subject: opts.subject,
         html: opts.html,
         attachments: opts.attachments,
-      });
+      }, opts.idempotencyKey ? { idempotencyKey: opts.idempotencyKey } : undefined);
 
       if (error) {
         lastError = error;
-        console.error(`❌ ${label}: send from ${from} failed:`, error);
+        console.error(`❌ ${label}: send from ${from} failed`);
         continue; // fall through to the fallback sender
       }
 
@@ -73,11 +74,11 @@ async function sendEmailResilient(opts: {
           `⚠️ ${label}: branded sender failed, delivered via fallback (${from}). Verify your domain in Resend to send from your own address.`
         );
       }
-      console.log(`✅ ${label} sent to`, opts.to, `from ${from}`);
+      console.log(`✅ ${label} accepted by provider from ${from}`);
       return { success: true, data, from };
     } catch (err) {
       lastError = err;
-      console.error(`❌ ${label}: exception sending from ${from}:`, err);
+      console.error(`❌ ${label}: exception sending from ${from}`);
     }
   }
 
@@ -395,6 +396,7 @@ export async function sendAfternoonTeaVoucherEmail(details: {
   addProsecco: string;
   specialRequests?: string;
   voucherCode?: string;
+  idempotencyKey?: string;
 }) {
   const voucherCode = details.voucherCode || generateVoucherCode();
 
@@ -404,6 +406,7 @@ export async function sendAfternoonTeaVoucherEmail(details: {
     subject: '🎉 Your Afternoon Tea Voucher - The Merry Fiddlers',
     html: getAfternoonTeaVoucherHTML({ ...details, voucherCode }),
     label: 'Afternoon Tea voucher',
+    idempotencyKey: details.idempotencyKey,
   });
 
   return { ...result, voucherCode };
@@ -598,6 +601,7 @@ export async function sendGiftVoucherEmail(details: {
   voucherAmount: number;
   giftMessage?: string;
   voucherCode?: string;
+  idempotencyKey?: string;
 }) {
   const voucherCode = details.voucherCode || generateGiftVoucherCode(details.voucherAmount);
 
@@ -607,6 +611,7 @@ export async function sendGiftVoucherEmail(details: {
     subject: `🎁 You've Received a £${details.voucherAmount} Gift Voucher - The Merry Fiddlers`,
     html: getGiftVoucherHTML({ ...details, voucherCode }),
     label: 'Gift voucher',
+    idempotencyKey: details.idempotencyKey,
   });
 
   return { ...result, voucherCode };
@@ -770,6 +775,7 @@ export async function sendBusinessNotificationEmail(details: {
   heading: string;
   rows: { label: string; value: string }[];
   replyTo?: string;
+  idempotencyKey?: string;
 }) {
   const businessEmail = process.env.BUSINESS_EMAIL || 'info@themerryfiddlers.co.uk';
   const rowsHtml = details.rows
@@ -796,6 +802,7 @@ export async function sendBusinessNotificationEmail(details: {
       </div>
     `,
     label: 'Business notification',
+    idempotencyKey: details.idempotencyKey,
   });
 }
 
