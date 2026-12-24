@@ -8,6 +8,8 @@ import {
 import Header from '@/components/Header';
 import SiteFooter from '@/components/SiteFooter';
 import FestiveInterestForm from '@/components/christmas/FestiveInterestForm';
+import BoxingDayMenu from '@/components/christmas/BoxingDayMenu';
+import { BOXING_DAY_MENU_ANCHOR } from '@/lib/boxing-day-menu';
 import {
   FESTIVE_OCCASIONS,
   festiveSlugs,
@@ -166,6 +168,15 @@ export default async function FestiveOccasionPage({
                   <CalendarCheck className="w-4 h-4" />
                   Book a table
                 </a>
+                {o.slug === 'boxing-day' && (
+                  <a
+                    href={`#${BOXING_DAY_MENU_ANCHOR}`}
+                    className="inline-flex items-center justify-center gap-2.5 px-7 py-4 border-2 border-[#c9a55c]/60 hover:bg-[#c9a55c] hover:text-[#1d3a3a] text-[#e6cd94] rounded-lg uppercase tracking-[0.14em] text-[13px] font-semibold transition-colors"
+                    style={{ fontFamily: "'Cinzel', serif" }}
+                  >
+                    View the menu
+                  </a>
+                )}
                 <a
                   href="tel:+441992572142"
                   className="inline-flex items-center justify-center gap-2.5 px-7 py-4 border-2 border-[#c9a55c]/60 hover:bg-[#c9a55c] hover:text-[#1d3a3a] text-[#e6cd94] rounded-lg uppercase tracking-[0.14em] text-[13px] font-semibold transition-colors"
@@ -178,6 +189,8 @@ export default async function FestiveOccasionPage({
             </div>
           </div>
         </section>
+
+        {o.slug === 'boxing-day' && <BoxingDayMenu />}
 
         {/* ---------------- Body ---------------- */}
         <section className="py-16 lg:py-20">

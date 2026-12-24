@@ -10,6 +10,7 @@
  */
 
 import { BOOK_URL } from './whatsOn';
+import { BOXING_DAY_MENU_FAQ_ANSWER } from './boxing-day-menu';
 
 export { BOOK_URL };
 
@@ -258,23 +259,23 @@ export const FESTIVE_OCCASIONS: FestiveOccasion[] = [
     h1: 'Boxing Day at The Merry Fiddlers',
     metaTitle: 'Boxing Day Lunch & Dinner in Epping 2026 | The Merry Fiddlers',
     metaDescription:
-      'Open for Boxing Day lunch and dinner at The Merry Fiddlers, Epping. A proper Boxing Day menu rather than Christmas dinner all over again. Book your table now.',
+      'Boxing Day lunch and dinner at The Merry Fiddlers, Epping. Five courses for £49.50 per person, with a separate children’s menu. View our menu and book your table.',
     summary:
-      'Open for lunch and dinner with a proper Boxing Day menu — not Christmas dinner all over again. Book your table now.',
+      'Open for lunch and dinner with our five-course Boxing Day menu for £49.50 per person. View the menu and book your table.',
     intro:
-      'Boxing Day should not be Christmas dinner again. We are open for lunch and dinner on Saturday 26 December with something rather better in mind.\n\nOur kitchen builds a menu for the 26th that makes intelligent use of everything Christmas leaves behind — the sort of cooking that is genuinely better the day after. Fires lit, a long lunch, and nobody cooking it but us.\n\nTables are being taken now.',
+      'Join us for lunch or dinner on Saturday 26 December. Enjoy five courses for £49.50 per person, from festive starters and traditional roasts to seasonal favourites and desserts.\n\nAll starters are included. Fillet steak and fresh lobster carry a supplement, and our children’s menu is individually priced. See the full menu above.',
     heroImage: '/food-1.jpeg',
     status: 'register-interest',
     statusLabel: 'Open · Booking now',
     details: [
       { label: 'Date', value: 'Saturday 26 December 2026' },
       { label: 'Service', value: 'Lunch and dinner' },
-      { label: 'Menu', value: 'A proper Boxing Day menu, not a repeat of the 25th' },
+      { label: 'Menu', value: 'Five courses · £49.50 per person' },
       { label: 'Booking', value: 'Open now' },
     ],
     confirmed: [
       'Open for lunch and dinner on Boxing Day.',
-      'A Boxing Day menu of its own, rather than Christmas dinner twice.',
+      'All starters included; fillet steak +£8, fresh lobster +£14.',
       'Tables can be booked now.',
     ],
     toFollow: [],
@@ -290,7 +291,7 @@ export const FESTIVE_OCCASIONS: FestiveOccasion[] = [
       },
       {
         q: 'What is on the Boxing Day menu?',
-        a: 'A menu built for the 26th rather than a second Christmas dinner. It goes up on the site closer to the date — ring us on 01992 572142 if you would like to know more before then.',
+        a: BOXING_DAY_MENU_FAQ_ANSWER,
       },
     ],
   },
